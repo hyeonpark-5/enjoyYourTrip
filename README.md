@@ -51,7 +51,7 @@
 | 구분 | 2단계 (Servlet/JSP) | 3단계 (현재) |
 | --- | --- | --- |
 | 빌드 / 실행 | Maven WAR + 외부 Tomcat | Gradle + Spring Boot 내장 서버 |
-| 화면 | JSP 서버 렌더링 | 정적 HTML + ES 모듈 JavaScript, REST API(`/api/v1`) 호출 |
+| 화면 | JSP 서버 렌더링 | Vue 3 SPA(Vite, Vue Router, Pinia), REST API(`/api/v1`) 호출 |
 | 계층 | Controller → Service → DAO | 도메인별 Controller → Service(인터페이스 + 구현체) → Repository, DTO 변환은 Mapper로 통일 |
 | 저장소 | Java 직렬화 파일 | MySQL 8 + JPA, Flyway |
 | 인증 | 세션 로그인 (직접 구현) | Keycloak (OIDC Authorization Code + PKCE), JWT 검증 |
@@ -91,7 +91,7 @@
 | DB / 캐시 | MySQL 8, Flyway, Redis Stack |
 | 인증 | Keycloak 26.8 (Docker), keycloak-js |
 | 외부 API 호출 | Spring HTTP Interface (`@HttpExchange`) + RestClient |
-| 프론트엔드 | HTML, CSS, Vanilla JavaScript (ES 모듈, 빌드 도구 없음) |
+| 프론트엔드 | Vue 3, Vite, Vue Router, Pinia, CSS (Tailwind CSS로 전환 예정) |
 | 문서 / 테스트 | springdoc-openapi (Swagger UI), JUnit 5, MockMvc |
 
 | 외부 서비스 | 용도 |
@@ -102,7 +102,7 @@
 ## 5. 전체 구성
 
 ```
- 브라우저 (정적 프론트, :5500)
+ 브라우저 (Vue 프론트, :5500)
    │  ① 로그인, 회원가입  ───────────────►  Keycloak (:8180)
    │  ② Access Token 받음  ◄───────────────      ▲
    │                                              │ 공개키(JWKS), Admin API
@@ -137,12 +137,15 @@ backend/
         ├── tour/                 TourAPI 클라이언트
         ├── keycloak/             Keycloak 토큰, Admin API 클라이언트
         └── storage/              사진 파일 저장
-frontend/
-├── *.html                        화면
-├── css/
-└── js/
-    ├── common/                   API 호출, 인증(keycloak-js), 공통 레이아웃, 지도
-    └── pages/                    화면별 스크립트
+frontend/                         Vue 3 + Vite
+├── src/
+│   ├── api/                      API 호출 (토큰 첨부, 재시도, ProblemDetail → ApiError)
+│   ├── auth/                     keycloak-js
+│   ├── stores/                   Pinia (로그인 사용자, 알림)
+│   ├── router/                   화면 라우트, 로그인 필요 화면 처리
+│   ├── components/               공통 레이아웃, 지도·목록 컴포넌트
+│   └── views/                    화면
+└── legacy/                       Vue 전환 전 정적 HTML + JavaScript 버전 (보관용)
 ```
 
 프론트엔드 구조와 인증 흐름은 [frontend/README.md](frontend/README.md)에 자세히 적어 두었습니다.
