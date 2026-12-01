@@ -1,8 +1,23 @@
-# 로컬 개발용 인프라(Redis, Keycloak). backend 폴더에서 `docker compose up -d` 로 실행한다.
+# 로컬 개발용 인프라(MySQL, Redis, Keycloak). backend 폴더에서 `docker compose up -d` 로 실행한다.
 # 값은 같은 폴더의 .env를 자동으로 읽고, 포트는 없으면 기본값을 쓴다.
 name: enjoyyourtrip
 
 services:
+  # 로컬 DB. root 계정으로 접속한다(.env의 DB_USERNAME=root, DB_PASSWORD가 root 비밀번호).
+  # 처음 뜰 때 DB_NAME 데이터베이스를 만든다. 테스트 DB(DB_TEST_NAME)는 백엔드가 접속할 때 없으면 만든다.
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      TZ: Asia/Seoul
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: always
+
   redis-stack:
     image: redis/redis-stack:latest
     container_name: redis-vectorstore
@@ -33,5 +48,6 @@ services:
     restart: always
 
 volumes:
+  mysql_data:
   redis_data:
   keycloak_data:
